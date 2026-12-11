@@ -17,6 +17,18 @@ const CALC_META = {
     icon: "🧾",
     subtitle: "Calculate GST exclusive or inclusive amounts with CGST & SGST breakdown.",
   },
+  "BMI Calculator": {
+    icon: "🩺",
+    subtitle: "Calculate Body Mass Index (BMI) and health category.",
+  },
+  "Date Difference Calculator": {
+    icon: "📅",
+    subtitle: "Find exact days, weeks, and months between two dates.",
+  },
+  "Unit Converter": {
+    icon: "📏",
+    subtitle: "Convert length, weight, temperature, and data storage units.",
+  },
 };
 
 function formatCurrency(num) {
@@ -365,6 +377,146 @@ function GSTCalcView() {
   );
 }
 
+function BMICalcView() {
+  const [weight, setWeight] = useState("68");
+  const [heightCm, setHeightCm] = useState("172");
+
+  const bmiRes = useMemo(() => {
+    const w = Number(weight);
+    const h = Number(heightCm) / 100;
+    if (w <= 0 || h <= 0) return null;
+    const bmi = w / (h * h);
+    const cat =
+      bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
+    return { bmi: bmi.toFixed(1), cat };
+  }, [weight, heightCm]);
+
+  return (
+    <>
+      <div className="tool-grid-2">
+        <div>
+          <label className="tool-sub-label">Weight (kg)</label>
+          <input type="number" className="pdf-text-input" value={weight} onChange={(e) => setWeight(e.target.value)} />
+        </div>
+        <div>
+          <label className="tool-sub-label">Height (cm)</label>
+          <input type="number" className="pdf-text-input" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} />
+        </div>
+      </div>
+      {bmiRes && (
+        <div className="pdf-compress-stats">
+          <div><span>Your BMI</span><strong className="saved">{bmiRes.bmi}</strong></div>
+          <div><span>Category</span><strong>{bmiRes.cat}</strong></div>
+          <div><span>Healthy Range</span><strong>18.5 – 24.9</strong></div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function DateDiffView() {
+  const [start, setStart] = useState("2026-01-01");
+  const [end, setEnd] = useState("2026-12-11");
+
+  const diff = useMemo(() => {
+    const d1 = new Date(start + "T00:00:00");
+    const d2 = new Date(end + "T00:00:00");
+    if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return null;
+    const ms = Math.abs(d2 - d1);
+    const days = Math.round(ms / (1000 * 60 * 60 * 24));
+    const weeks = (days / 7).toFixed(1);
+    const months = (days / 30.4375).toFixed(1);
+    return { days, weeks, months };
+  }, [start, end]);
+
+  return (
+    <>
+      <div className="tool-grid-2">
+        <div><label className="tool-sub-label">Start Date</label><input type="date" className="pdf-text-input" value={start} onChange={(e) => setStart(e.target.value)} /></div>
+        <div><label className="tool-sub-label">End Date</label><input type="date" className="pdf-text-input" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
+      </div>
+      {diff && (
+        <div className="tool-stats-grid">
+          <div><strong>{diff.days.toLocaleString()}</strong><span>Days</span></div>
+          <div><strong>{diff.weeks}</strong><span>Weeks</span></div>
+          <div><strong>{diff.months}</strong><span>Approx. Months</span></div>
+        </div>
+      )}
+    </>
+  );
+}
+
+const UNIT_GROUPS = {
+  Length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048, in: 0.0254 },
+  Weight: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.45359237, oz: 0.02834952 },
+  Storage: { MB: 1, KB: 1 / 1024, GB: 1024, TB: 1048576, B: 1 / 1048576 },
+};
+
+function UnitConverterView() {
+  const [group, setGroup] = useState("Length");
+  const units = Object.keys(UNIT_GROUPS[group]);
+  const [fromUnit, setFromUnit] = useState("km");
+  const [toUnit, setToUnit] = useState("mi");
+  const [value, setValue] = useState("10");
+
+  const converted = useMemo(() => {
+    const v = Number(value);
+    const map = UNIT_GROUPS[group];
+    const f = map[fromUnit] ? fromUnit : units[0];
+    const t = map[toUnit] ? toUnit : units[1] || units[0];
+    if (!Number.isFinite(v)) return "";
+    const inBase = v * map[f];
+    const out = inBase / map[t];
+    return Number(out.toFixed(6)).toString();
+  }, [group, fromUnit, toUnit, value, units]);
+
+  return (
+    <>
+      <div className="pdf-segmented">
+        {Object.keys(UNIT_GROUPS).map((g) => (
+          <button
+            key={g}
+            type="button"
+            className={group === g ? "active" : ""}
+            onClick={() => {
+              const nextUnits = Object.keys(UNIT_GROUPS[g]);
+              setGroup(g);
+              setFromUnit(nextUnits[0]);
+              setToUnit(nextUnits[1] || nextUnits[0]);
+            }}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+      <div className="tool-grid-3">
+        <div>
+          <label className="tool-sub-label">Value</label>
+          <input type="number" className="pdf-text-input" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        <div>
+          <label className="tool-sub-label">From</label>
+          <select className="pdf-text-input" value={fromUnit} onChange={(e) => setFromUnit(e.target.value)}>
+            {units.map((u) => <option key={u} value={u}>{u}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="tool-sub-label">To</label>
+          <select className="pdf-text-input" value={toUnit} onChange={(e) => setToUnit(e.target.value)}>
+            {units.map((u) => <option key={u} value={u}>{u}</option>)}
+          </select>
+        </div>
+      </div>
+      <div className="pdf-result-box">
+        <div>
+          <span>Converted Value</span>
+          <strong style={{ fontSize: 22 }}>{converted} {toUnit}</strong>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function CalculatorTools({ toolName, onBack }) {
   const meta = CALC_META[toolName] || CALC_META["Age Calculator"];
 
@@ -388,6 +540,9 @@ export default function CalculatorTools({ toolName, onBack }) {
           {toolName === "Percentage Calculator" && <PercentageCalcView />}
           {toolName === "EMI Calculator" && <EMICalcView />}
           {toolName === "GST Calculator" && <GSTCalcView />}
+          {toolName === "BMI Calculator" && <BMICalcView />}
+          {toolName === "Date Difference Calculator" && <DateDiffView />}
+          {toolName === "Unit Converter" && <UnitConverterView />}
         </section>
       </div>
     </main>
