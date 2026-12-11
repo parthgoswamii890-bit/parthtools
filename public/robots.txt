@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://parth-tools.vercel.app/sitemap.xml
+Sitemap: https://parthtools.vercel.app/sitemap.xml

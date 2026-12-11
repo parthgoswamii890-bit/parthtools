@@ -80,14 +80,14 @@ export default function HeroShowcase({ onOpenDemoTool }) {
       {/* Floating 3D-style Glass Badges */}
       <div className="float-badge fb-1">
         <span className="fb-icon" style={{ background: "linear-gradient(135deg,#fb7185,#f97316)" }}>
-          <Icon name="PDF Tools" size={16} />
+          <Icon name="PDF & Documents" size={16} />
         </span>
         <span>PDF Engine</span>
       </div>
 
       <div className="float-badge fb-2">
         <span className="fb-icon" style={{ background: "linear-gradient(135deg,#06b6d4,#3b82f6)" }}>
-          <Icon name="Image Tools" size={16} />
+          <Icon name="Image & Photo" size={16} />
         </span>
         <span>Canvas 4K</span>
       </div>
